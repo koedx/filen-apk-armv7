@@ -6,7 +6,8 @@
 
 ## Tooling on device
 - Termux + fish, inside tmux (single ~/.tmux.conf). tmark/tgrab fish helpers capture output for pasting back.
-- Shizuku + rish for shell-level (ADB-equivalent) access. adb (android-tools 37.0.0p1) is also installed and connects to the tablet itself over loopback; the bootstrap is the same as Shizuku's (user-stated). `adb devices` lists it as `emulator-5554` (model:711, device:tb8168p1_bsp), an alias for the loopback adbd on port 5555 (a `localhost:5555` entry may also appear); address it with `adb -s <serial>`.
+- adb (android-tools 37.0.0p1) is the default channel for shell-level access; it connects to the tablet itself over loopback. `adb devices` lists it as `emulator-5554` (model:711, device:tb8168p1_bsp), an alias for the loopback adbd on port 5555 (a `localhost:5555` entry may also appear); address it with `adb -s <serial>`.
+- Shizuku + rish gives the same shell-level access but is slower and unreliable for bulk data (below), and its bootstrap is the same as adb's (user-stated), so it is not an independent fallback.
 - adb bulk transfer is reliable (tablet test, 2026-11-25T09:55Z): `adb exec-out` returned three 20 MB slices and the whole 269,401,212-byte base.apk with hashes matching the device-side sha256, 9 s for the full file.
 - Per-call latency (tablet benchmark, 2026-11-25T10:03Z, 10 trivial commands, two rounds each): adb ≈ 110 ms, rish ≈ 1,000 ms (≈10x slower, consistent with a Java client start per call). Default channel for device shell commands is therefore adb. rish is not an independent fallback: Shizuku and loopback adb share one bootstrap (user-stated), so when one is down both are.
 - rish bulk output is NOT reliable on stdout (tablet test, 2026-11-25T08:37Z): 20 MB reads (`tail|head`, `dd`, with `| cat` or a trailing sleep) arrived split across stdout and stderr with bytes lost (e.g. 9.6 MB + 7.6 MB of 20 MB); every hash mismatched the device-side hash. Small outputs are fine.

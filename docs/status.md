@@ -1,4 +1,4 @@
-# Status — 2026-11-26T06:38Z
+# Status — 2026-11-29T06:02Z
 
 ## UNVERIFIED claims
 - The ubrn RustBuffer size_t/u64 mismatch on armv7 causes the run-5 SIGSEGV (crash-triage.md). The mismatch itself is verified; the causal link is not (run 6 survives past the crash point after the patch, but also dropped x86_64).
@@ -11,6 +11,10 @@
 ## Open questions
 - Do uploads and downloads work end to end on the tablet?
 - When upstream releases a version newer than 4.0.19: did the sdk-rs, ubrn or uniffi pins change?
+
+## Answered (2026-11-29, upstream source and issues read; no CI run)
+- The new Filen mobile app cannot upload a folder from its file picker. Drive upload calls `pickDocuments({type: "*/*", multiple: true})`, a file picker (expo-document-picker `getDocumentAsync`); no directory picker call exists in packages/filen-mobile at filen-ts 2053fce (2026-11-28). The transfer engine does have an `uploadDirectory` transfer type (transferCore.ts), so the missing piece looks like the picker, not the uploader (UNVERIFIED: whether anything passes a Directory to it today, and whether the pinned expo-file-system version can pick directories).
+- Upstream issue FilenCloudDienste/filen-ts#101 "Add folder upload to Android app": open, label enhancement, filed 2026-07-28 by a user (not a maintainer), no comments, 3 reactions, no assignee. It says the old app had folder selection and the rebuilt one dropped it. No roadmap file found in the repo; the old app (filen-mobile v2.0.72) listed "folder uploads" as a feature.
 
 ## Answered (2026-11-26)
 - Run 6 launches and the app loads and functions (user-reported). Logcat launch check, about 2026-11-26T06:06Z: process pid 31122 alive at every check from 3 s to 15 s and still present at ~18 s; no FATAL, AndroidRuntime (app), SIGSEGV or tombstone lines; MainActivity rendering (frame rate rises from ~3 to ~60 fps after the first seconds); normal GC. The run-5 crash at ~5 s is gone. The unstripped-lib symbolication path is not needed unless a crash returns.
@@ -45,4 +49,6 @@
 4. DONE: run 6 launches and works (user-reported; logcat check 2026-11-26T06:06Z: alive past 15 s, no crash lines); primaryCpuAbi=armeabi-v7a confirmed.
 5. DONE: update tracking set up: `filen_delta --latest` and the weekly scheduled check (build-ci.md).
 6. On the tablet: pull, then test an upload and a download in the app. — user
-7. Only if a crash returns: download libfilen_sdk_rs-armv7-unstripped.so.gz (to the Claude workspace, not the tablet) and symbolicate the tombstone pcs. — Opus
+7. On the tablet: move the clone to ~/dev/filen/repo/filen-apk-armv7 (defaults and docs already point there since spec 16). — user
+8. After apkdelta (koedx/apkdelta) passes on the tablet: retire tools/delta (remove it from the repo, log the decision) and change the "Apply on the tablet" command in build-ci.md to apkdelta. — Sonnet
+9. Only if a crash returns: download libfilen_sdk_rs-armv7-unstripped.so.gz (to the Claude workspace, not the tablet) and symbolicate the tombstone pcs. — Opus

@@ -111,3 +111,8 @@ Supersedes: the TAG-only usage in delta-installer.md. Does not supersede any dec
 What: A scheduled task ("Filen upstream release check", Mondays 17:34 America/Chicago) compares the newest upstream `filen-mobile@x.y.z` tag with the installed versionName in build-ci.md and sends a notification only when a newer version exists. It never dispatches a build, pushes or edits; the baseline is the versionName under "Installed build" in build-ci.md (4.0.19).
 Why: Tracking upstream is free, while each build is a ~2 h CI run that needs a stated hypothesis, so only the cheap check is automated; the build stays a manual decision after an upstream diff review (sdk-rs, ubrn and uniffi pins).
 Supersedes: the absence of any update tracking. Does not supersede any decision.
+
+## 2026-11-29T06:02Z — Tablet clone moves under repo/: ~/dev/filen/repo/filen-apk-armv7
+What: The clone lives at ~/dev/filen/repo/filen-apk-armv7; filen_delta's default script dir and the docs point there. The APK cache stays at ~/dev/filen/apks.
+Why: The user's standing project layout is one root per project with the GitHub repo in a `repo/` subfolder (several repos each under `repo/<name>/`) and non-repo files in named sibling folders.
+Supersedes: the clone path ~/dev/filen/filen-apk-armv7 of the 2026-11-25T07:14Z entry; its cache path ~/dev/filen/apks and its reasoning stand.
