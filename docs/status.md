@@ -1,4 +1,4 @@
-# Status — 2026-11-29T06:02Z
+# Status — 2026-11-29T06:16Z
 
 ## UNVERIFIED claims
 - The ubrn RustBuffer size_t/u64 mismatch on armv7 causes the run-5 SIGSEGV (crash-triage.md). The mismatch itself is verified; the causal link is not (run 6 survives past the crash point after the patch, but also dropped x86_64).
@@ -6,11 +6,15 @@
 - Installer paths not yet exercised on the tablet: the mid-assembly seed-failure fallback, the full-download fallback, and the progress bar (the 2026-11-25T10:47Z run predates it; the in-place redraw on a terminal is untested).
 - The loopback adb connection survives until reboot or until adb over TCP is restarted; after that the installer tries `adb connect localhost:5555` once and otherwise falls back to a full download.
 - Run 6 "loads and functions as expected" is the user's report (2026-11-26T05:55Z); uploads and downloads are untried. The filtered logcat contains no ReactNative, filen_sdk or uniffi lines at all (as in the crashed run 5), so app-level health beyond "the process stays alive and draws" rests on the user's report.
-- The weekly scheduled check ("Filen upstream release check") and `filen_delta --latest` against the real GitHub API have not run yet; `--latest` was tested only against a mock.
+- The weekly scheduled check ("Filen upstream release check") has not run yet (first run Mondays 17:34 America/Chicago from 2026-11-30).
+- Nothing under ~/.config/fish references filen_delta, so it is presumably sourced by hand each session (UNVERIFIED how the user loads it).
 
 ## Open questions
 - Do uploads and downloads work end to end on the tablet?
 - When upstream releases a version newer than 4.0.19: did the sdk-rs, ubrn or uniffi pins change?
+
+## Answered (2026-11-29, tablet, 06:14Z)
+- `filen_delta --latest --dry-run` against the real GitHub API resolved apk-7153fce-run6 (3 releases with a sha256-verified asset); the offline cache path then verified the cached run-6 APK (154.3 MB) and skipped the network. The clone was moved to ~/dev/filen/repo/filen-apk-armv7 and pulled to spec 16; the new default script dir works.
 
 ## Answered (2026-11-29, upstream source and issues read; no CI run)
 - The new Filen mobile app cannot upload a folder from its file picker. Drive upload calls `pickDocuments({type: "*/*", multiple: true})`, a file picker (expo-document-picker `getDocumentAsync`); no directory picker call exists in packages/filen-mobile at filen-ts 2053fce (2026-11-28). The transfer engine does have an `uploadDirectory` transfer type (transferCore.ts), so the missing piece looks like the picker, not the uploader (UNVERIFIED: whether anything passes a Directory to it today, and whether the pinned expo-file-system version can pick directories).
@@ -49,6 +53,6 @@
 4. DONE: run 6 launches and works (user-reported; logcat check 2026-11-26T06:06Z: alive past 15 s, no crash lines); primaryCpuAbi=armeabi-v7a confirmed.
 5. DONE: update tracking set up: `filen_delta --latest` and the weekly scheduled check (build-ci.md).
 6. On the tablet: pull, then test an upload and a download in the app. — user
-7. On the tablet: move the clone to ~/dev/filen/repo/filen-apk-armv7 (defaults and docs already point there since spec 16). — user
+7. DONE: clone moved to ~/dev/filen/repo/filen-apk-armv7 (2026-11-29T06:14Z).
 8. After apkdelta (koedx/apkdelta) passes on the tablet: retire tools/delta (remove it from the repo, log the decision) and change the "Apply on the tablet" command in build-ci.md to apkdelta. — Sonnet
 9. Only if a crash returns: download libfilen_sdk_rs-armv7-unstripped.so.gz (to the Claude workspace, not the tablet) and symbolicate the tombstone pcs. — Opus

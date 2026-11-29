@@ -26,7 +26,7 @@ Code: `tools/delta/filen_delta.py` (stdlib-only Python glue) and `tools/delta/fi
 - No GitHub token is used; the repo's release assets must be publicly downloadable.
 
 ## Verified on the tablet
-Run 6 (2026-11-25T10:47Z): delta rebuild from the installed run-5 base.apk, 77.9 MB copied and 76.5 MB fetched in 9 requests, sha256 matched the release digest, `adb install -r` Success, primaryCpuAbi=armeabi-v7a. The progress bar, the mid-assembly seed-failure fallback and the full-download fallback have not run on the tablet.
+Run 6 (2026-11-25T10:47Z): delta rebuild from the installed run-5 base.apk, 77.9 MB copied and 76.5 MB fetched in 9 requests, sha256 matched the release digest, `adb install -r` Success, primaryCpuAbi=armeabi-v7a. Dry run 2026-11-29T06:14Z: `--latest` resolved the newest release from the real GitHub API, and the offline cache path verified the cached APK without network. The progress bar, the mid-assembly seed-failure fallback and the full-download fallback have not run on the tablet.
 
 ## Verified (local test only)
 Synthetic APKs with an APK Sig Block, a Range-capable mock server and a fake adb (only emulator-5554; :5555 plus alias; ambiguous devices; truncated exec-out; adb missing; device appearing after `adb connect`; fish end-to-end with install): delta rebuild byte-identical (3.0 of 8.3 MB fetched, 7 requests); offline cache path with the server down; corrupt seed falls back to full download and verifies; bad digest exits 4; dry run; missing seed falls back. `--latest` was tested only against a mock releases API (draft and digest-less releases skipped, newest run chosen; TAG and --latest together or neither rejected). See status.md for what is still UNVERIFIED on the real device and CDN.
