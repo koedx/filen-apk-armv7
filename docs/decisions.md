@@ -116,3 +116,8 @@ Supersedes: the absence of any update tracking. Does not supersede any decision.
 What: The clone lives at ~/dev/filen/repo/filen-apk-armv7; filen_delta's default script dir and the docs point there. The APK cache stays at ~/dev/filen/apks.
 Why: The user's standing project layout is one root per project with the GitHub repo in a `repo/` subfolder (several repos each under `repo/<name>/`) and non-repo files in named sibling folders.
 Supersedes: the clone path ~/dev/filen/filen-apk-armv7 of the 2026-11-25T07:14Z entry; its cache path ~/dev/filen/apks and its reasoning stand.
+
+## 2026-12-01T10:30Z — Retire tools/delta in favor of koedx/apkdelta
+What: tools/delta/ (filen_delta.py, filen_delta.fish) and docs/delta-installer.md are removed. Updates are applied with `apkdelta filen`.
+Why: apkdelta, generalized from this installer, passed tablet tests 1-5 (its docs/status.md); one maintained installer replaces two. Its first-install and pruning paths are still unverified there.
+Supersedes: the tools/delta installer decisions (2026-11-25T06:48Z, 2026-11-25T09:57Z, 2026-11-25T10:50Z, the `--latest` entry of 2026-11-26T06:03Z) and the script paths of 2026-11-29T06:02Z. The adb-first and no-rish-fallback decisions and the per-project folder layout stand.

@@ -1,13 +1,11 @@
-# Status — 2026-11-29T06:16Z
+# Status — 2026-12-01T10:30Z
 
 ## UNVERIFIED claims
 - The ubrn RustBuffer size_t/u64 mismatch on armv7 causes the run-5 SIGSEGV (crash-triage.md). The mismatch itself is verified; the causal link is not (run 6 survives past the crash point after the patch, but also dropped x86_64).
 - The mechanism by which a null future handle reaches rust_future_free_pointer (crash-triage.md).
-- Installer paths not yet exercised on the tablet: the mid-assembly seed-failure fallback, the full-download fallback, and the progress bar (the 2026-11-25T10:47Z run predates it; the in-place redraw on a terminal is untested).
-- The loopback adb connection survives until reboot or until adb over TCP is restarted; after that the installer tries `adb connect localhost:5555` once and otherwise falls back to a full download.
+- The loopback adb connection survives until reboot or until adb over TCP is restarted.
 - Run 6 "loads and functions as expected" is the user's report (2026-11-26T05:55Z); uploads and downloads are untried. The filtered logcat contains no ReactNative, filen_sdk or uniffi lines at all (as in the crashed run 5), so app-level health beyond "the process stays alive and draws" rests on the user's report.
-- The weekly scheduled check ("Filen upstream release check") has not run yet (first run Mondays 17:34 America/Chicago from 2026-11-30).
-- Nothing under ~/.config/fish references filen_delta, so it is presumably sourced by hand each session (UNVERIFIED how the user loads it).
+- The result of the first weekly scheduled check ("Filen upstream release check"): the run of 2026-11-30T23:34Z is recorded as succeeded, but its report has not been read.
 
 ## Open questions
 - Do uploads and downloads work end to end on the tablet?
@@ -54,5 +52,5 @@
 5. DONE: update tracking set up: `filen_delta --latest` and the weekly scheduled check (build-ci.md).
 6. On the tablet: pull, then test an upload and a download in the app. — user
 7. DONE: clone moved to ~/dev/filen/repo/filen-apk-armv7 (2026-11-29T06:14Z).
-8. After apkdelta (koedx/apkdelta) passes on the tablet: retire tools/delta (remove it from the repo, log the decision) and change the "Apply on the tablet" command in build-ci.md to apkdelta. — Sonnet
+8. DONE: tools/delta retired after apkdelta tablet tests 1-5 passed; build-ci.md applies updates with apkdelta (2026-12-01).
 9. Only if a crash returns: download libfilen_sdk_rs-armv7-unstripped.so.gz (to the Claude workspace, not the tablet) and symbolicate the tombstone pcs. — Opus

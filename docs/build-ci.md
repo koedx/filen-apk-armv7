@@ -62,4 +62,4 @@
 - Track (free): compare the newest upstream tag `filen-mobile@x.y.z` in FilenCloudDienste/filen-ts with the versionName above (`git ls-remote --tags https://github.com/FilenCloudDienste/filen-ts 'refs/tags/filen-mobile@*'`). A weekly scheduled task ("Filen upstream release check", Mondays 17:34 America/Chicago, read-only) does this and notifies only when a newer release exists; it never dispatches a build.
 - Review (free): before any dispatch, diff upstream against the pinned commit and check whether the @filen/sdk-rs, ubrn or uniffi pins changed (the CI patch and SDK lib build depend on them).
 - Build (~2 h): dispatch with `ref` = the new release tag or commit, only with a stated reason.
-- Apply on the tablet: `filen_delta --latest` (or `filen_delta <tag>`).
+- Apply on the tablet: `apkdelta filen` (newest release) or `apkdelta filen <tag>`; `--dry-run` shows the transfer plan. The installer is [koedx/apkdelta](https://github.com/koedx/apkdelta) (app config `apps/filen.toml`; behavior in its docs/design.md, untested paths in its docs/status.md).
