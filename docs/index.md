@@ -1,10 +1,10 @@
 # Filen armv7 APK — spec index
 
-Version: spec 19 · 2026-12-01T10:43Z
+Version: spec 20 · 2026-12-01T10:54Z
 
 Read first each session: this file, then status.md.
 
-Canonical copy: this `docs/` folder in koedx/filen-apk-armv7. The claude.ai Project "filen: armv7 apk" holds a mirror under `spec/`, updated in the same session as each commit.
+The only copy is this `docs/` folder in koedx/filen-apk-armv7.
 
 | File | Covers |
 |---|---|

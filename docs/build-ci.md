@@ -17,7 +17,7 @@
 ## Signing
 - Release key: PKCS12, alias `filen`, `CN=filen-armv7`; on the tablet at ~/dev/filen/keys/filen-release.p12. Certificate SHA-256 `8E:D4:E4:B3:09:0D:10:25:E9:51:51:5F:1B:CA:EE:3F:E3:18:50:19:8C:0A:73:2F:14:B3:54:C2:AA:D6:81:D3`.
 - Repo secrets: `FILEN_KEYSTORE_BASE64` (the .p12, base64) and `FILEN_KEYSTORE_PASSWORD` (store and key password). GitHub therefore holds a copy of the key.
-- scripts/sign-apk.sh runs in the `publish` job, on a runner that never executes upstream build code. It signs with apksigner, then refuses to publish unless the certificate matches the fingerprint above and `zipalign -c -p 4` passes. The decoded keystore is removed on exit.
+- scripts/sign-apk.sh runs in the `publish` job, on a runner that never executes upstream build code. It signs with apksigner `--alignment-preserved true` (build-tools 35+), then refuses to publish unless the certificate matches the fingerprint above, `zipalign -c -p 4` passes and no entry's local zip header changed (scripts/check-layout.py), because re-padded entries defeat delta updates. The decoded keystore is removed on exit.
 - Re-sign without rebuilding: dispatch with `resign_tag=<tag>`. The `build` job is skipped; the release APK is downloaded, checked against its digest and signed. The new release is `apk-<sha>-run<N>` with this run's number, so apkdelta treats it as the newest. It carries the APK and the diff; crash symbols stay on the source release.
   `gh api -X POST repos/koedx/filen-apk-armv7/actions/workflows/build.yml/dispatches -f ref=main -f 'inputs[resign_tag]=apk-7153fce-run6'`
 - Android refuses an update signed with a different certificate, so moving from a debug-signed build (runs 3-6) to a release-signed one needs an uninstall, which wipes the app's data. Download first (`apkdelta filen <tag> --no-install`, delta against the installed app), then uninstall, then install from the cache.
@@ -52,10 +52,13 @@
 | 4 | 2026-11-23T06:48Z | 32a68da | failure (sdk-rs package path lookup) |
 | 5 | 2026-11-23T07:17Z | e59aceb | success — installed; SIGSEGV ~5 s after launch |
 | 6 | 2026-11-24T07:17Z | c077b57 (filen-ts 7153fce) | success (completed 2026-11-24T08:36Z) — RustBuffer patch + armv7-only + unstripped lib; run id 45346897158; delta-installed 2026-11-25T10:47Z; the user reports the app loads and works |
+| 7 | 2026-12-01T10:51Z | 4da0587 | re-sign of run 6, success; superseded: entries re-padded, delta from run 6 needs 76.2 MB |
+| 8 | 2026-12-01T10:53Z | 748e011 | re-sign of run 6, success; layout identical to run 6, delta needs 0.27 MB |
 
 ## Release assets
 | Run | Tag | Asset | Bytes | sha256 |
 |---|---|---|---|---|
+| 8 (release-signed) | apk-7153fce-run8 | Filen-armv7.apk | 154419416 | 6398cfdf9f12c2605edfc16496f664dcc22bf27e5c6c652e17aa4ee73291528c |
 | 6 (installed) | apk-7153fce-run6 | Filen-armv7.apk | 154285259 | e09a125a46868e3a5d6164b4e14c972a001878d3affe5cc72dad794f1fde57d3 |
 | 6 | apk-7153fce-run6 | libfilen_sdk_rs-armv7-unstripped.so.gz | 63619793 | b665ee483505e2fc885ed0affb42d3c3ac454b13d0bd0daa1fadef33848112a9 |
 | 5 | apk-7153fce-run5 | Filen-armv7.apk | 269401212 | 409ae6cbc0f077f140cbe65c4610b77c171070123581e18c6e7ff1a313338a17 |

@@ -126,3 +126,13 @@ Supersedes: the tools/delta installer decisions (2026-11-25T06:48Z, 2026-11-25T0
 What: build.yml is split into `build` (no signing key, read-only token) and `publish`, which signs with scripts/sign-apk.sh from the secrets FILEN_KEYSTORE_BASE64 and FILEN_KEYSTORE_PASSWORD and pins the certificate fingerprint. A `resign_tag` input skips the build and re-signs an existing release. Missing secrets fail the run before the build; nothing debug-signed is published any more.
 Why: The debug key used so far is a shared template key, so others could sign an update the tablet would accept. Signing on its own runner keeps third-party build code away from the key. Re-signing run 6 avoids a ~2 h rebuild; in the local test a delta from run 6 needed about 0.3 MB.
 Supersedes: debug signing of releases.
+
+## 2026-12-01T10:54Z — Preserve zip alignment when signing
+What: sign-apk.sh passes `--alignment-preserved true` and fails if any entry's local header changed. apk-7153fce-run8 replaces run 7.
+Why: Run 7 was signed with the runner's newer apksigner, which re-padded entries; a delta from run 6 then needed 76.2 MB. The 0.3 MB figure in the previous entry came from an older local apksigner; run 8 measures 0.27 MB.
+Supersedes: the signing options of the previous entry.
+
+## 2026-12-01T10:54Z — Retire the Project spec mirror
+What: docs/ in this repo is the only copy of the spec; the `spec/` mirror in the claude.ai Project "filen: armv7 apk" is to be deleted and no longer updated.
+Why: The user asked for the stale mirror to be deleted; a second copy goes stale when a session cannot write it.
+Supersedes: the mirror rule in index.md.
