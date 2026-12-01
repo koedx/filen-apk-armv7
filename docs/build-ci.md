@@ -6,12 +6,21 @@
 
 ## Workflow
 - .github/workflows/build.yml, trigger workflow_dispatch only (pushes do not start builds). Runs take ~2 h.
-- Inputs: `ref` (filen-ts branch/tag/commit, default main), `min_sdk` (default 29; upstream is 31).
+- Inputs: `ref` (filen-ts branch/tag/commit, default main), `min_sdk` (default 29; upstream is 31), `resign_tag` (default empty; see Signing).
+- Jobs: `build` (read-only token, uploads the unsigned outputs as artifact `unsigned`, kept 7 days) then `publish` (signs and creates the release).
 - Dispatch (REST; GraphQL is blocked in Claude sessions):
   `gh api -X POST repos/koedx/filen-apk-armv7/actions/workflows/build.yml/dispatches -f ref=main`
 - Wait ~10 s after a push before dispatching.
 - Toolchain as of run 5: runner default NDK r27, wild-linker 0.9.0, Rust nightly-2026-02-20.
 - Validate YAML after every edit: `python3 -I -c "import yaml; yaml.safe_load(open('.github/workflows/build.yml'))"`.
+
+## Signing
+- Release key: PKCS12, alias `filen`, `CN=filen-armv7`; on the tablet at ~/dev/filen/keys/filen-release.p12. Certificate SHA-256 `8E:D4:E4:B3:09:0D:10:25:E9:51:51:5F:1B:CA:EE:3F:E3:18:50:19:8C:0A:73:2F:14:B3:54:C2:AA:D6:81:D3`.
+- Repo secrets: `FILEN_KEYSTORE_BASE64` (the .p12, base64) and `FILEN_KEYSTORE_PASSWORD` (store and key password). GitHub therefore holds a copy of the key.
+- scripts/sign-apk.sh runs in the `publish` job, on a runner that never executes upstream build code. It signs with apksigner, then refuses to publish unless the certificate matches the fingerprint above and `zipalign -c -p 4` passes. The decoded keystore is removed on exit.
+- Re-sign without rebuilding: dispatch with `resign_tag=<tag>`. The `build` job is skipped; the release APK is downloaded, checked against its digest and signed. The new release is `apk-<sha>-run<N>` with this run's number, so apkdelta treats it as the newest. It carries the APK and the diff; crash symbols stay on the source release.
+  `gh api -X POST repos/koedx/filen-apk-armv7/actions/workflows/build.yml/dispatches -f ref=main -f 'inputs[resign_tag]=apk-7153fce-run6'`
+- Android refuses an update signed with a different certificate, so moving from a debug-signed build (runs 3-6) to a release-signed one needs an uninstall, which wipes the app's data. Download first (`apkdelta filen <tag> --no-install`, delta against the installed app), then uninstall, then install from the cache.
 
 ## SDK native library
 - CI builds libfilen_sdk_rs.so for armeabi-v7a from the filen-rs tag matching the installed npm version (`filen-js@<ver>`, currently 0.5.34), with features uniffi, heif-decoder, http-provider, cache, sync-engine, and copies it into the @filen/sdk-rs package jniLibs.

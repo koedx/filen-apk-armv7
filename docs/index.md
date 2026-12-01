@@ -1,6 +1,6 @@
 # Filen armv7 APK — spec index
 
-Version: spec 18 · 2026-12-01T10:30Z
+Version: spec 19 · 2026-12-01T10:43Z
 
 Read first each session: this file, then status.md.
 
@@ -9,7 +9,7 @@ Canonical copy: this `docs/` folder in koedx/filen-apk-armv7. The claude.ai Proj
 | File | Covers |
 |---|---|
 | environment.md | Target device, constraints, network, tooling |
-| build-ci.md | Repo, workflow, dispatch, ABI config, release assets, run history |
+| build-ci.md | Repo, workflow, dispatch, signing, ABI config, release assets, run history |
 | crash-triage.md | Run 5 SIGSEGV (fixed in run 6, user-reported) — facts, root-cause candidate, ruled-out causes |
 | status.md | UNVERIFIED claims, open questions, next steps (ordered) |
 | decisions.md | Append-only decision log |

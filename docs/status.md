@@ -1,6 +1,8 @@
-# Status — 2026-12-01T10:30Z
+# Status — 2026-12-01T10:43Z
 
 ## UNVERIFIED claims
+- The split workflow and release signing have not run on GitHub. scripts/sign-apk.sh was tested in the Claude workspace (Linux, apksigner 0.9) on the real run-6 APK with a throwaway key; the workflow passes actionlint.
+- Whether the repo secret SECURE_STORE_UNSECURE_FALLBACK_ENCRYPTION_KEY is set (the Claude session cannot list secrets). If it was unset for run 6, that build carries a random key, and a later build with a different key may lose data stored with it.
 - The ubrn RustBuffer size_t/u64 mismatch on armv7 causes the run-5 SIGSEGV (crash-triage.md). The mismatch itself is verified; the causal link is not (run 6 survives past the crash point after the patch, but also dropped x86_64).
 - The mechanism by which a null future handle reaches rust_future_free_pointer (crash-triage.md).
 - The loopback adb connection survives until reboot or until adb over TCP is restarted.
@@ -54,3 +56,6 @@
 7. DONE: clone moved to ~/dev/filen/repo/filen-apk-armv7 (2026-11-29T06:14Z).
 8. DONE: tools/delta retired after apkdelta tablet tests 1-5 passed; build-ci.md applies updates with apkdelta (2026-12-01).
 9. Only if a crash returns: download libfilen_sdk_rs-armv7-unstripped.so.gz (to the Claude workspace, not the tablet) and symbolicate the tombstone pcs. — Opus
+10. Set the signing secrets (and the secure-store secret if missing). — user
+11. Dispatch a re-sign of apk-7153fce-run6 and check the release. — Sonnet
+12. On the tablet: `apkdelta filen <new tag> --no-install`, uninstall io.filen.app, `apkdelta filen <new tag>` (first apkdelta first-install test). — user

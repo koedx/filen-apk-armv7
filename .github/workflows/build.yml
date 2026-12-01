@@ -1,12 +1,14 @@
 name: build-filen-apk-armv7
 
 # Builds the Filen Android app (FilenCloudDienste/filen-ts, packages/filen-mobile) for 32-bit ARM
-# (armeabi-v7a) with minSdk lowered to 29 (Android 10), then publishes the APK as a GitHub Release.
+# (armeabi-v7a) with minSdk lowered to 29 (Android 10), signs it with the release key, and publishes
+# it as a GitHub Release. With resign_tag set, nothing is built: that release's APK is re-signed.
+# Needs repo secrets FILEN_KEYSTORE_BASE64 and FILEN_KEYSTORE_PASSWORD (docs/build-ci.md).
 # Run (REST): gh api -X POST repos/koedx/filen-apk-armv7/actions/workflows/build.yml/dispatches -f ref=main
 # STATUS: builds succeed; on-device status is tracked in docs/status.md. Unofficial; AGPL-3.0 upstream.
 
 permissions:
-  contents: write   # lets the job create releases
+  contents: read   # only the publish job gets write
 
 on:
   workflow_dispatch:
@@ -17,9 +19,13 @@ on:
       min_sdk:
         description: "Android minSdk to patch in (upstream is 31; the tablet is API 29)"
         default: "29"
+      resign_tag:
+        description: "Re-sign this release's APK instead of building (e.g. apk-7153fce-run6)"
+        default: ""
 
 concurrency:
-  group: build-apk-${{ github.ref }}
+  # a re-sign must not cancel a running build
+  group: build-apk-${{ github.ref }}-${{ inputs.resign_tag }}
   cancel-in-progress: true
 
 env:
@@ -28,9 +34,20 @@ env:
 
 jobs:
   build:
+    if: inputs.resign_tag == ''
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    outputs:
+      upstream: ${{ steps.stage.outputs.upstream }}
     steps:
+      - name: Check the signing secrets exist (fail before the long build)
+        env:
+          HAVE_KEYSTORE: ${{ secrets.FILEN_KEYSTORE_BASE64 != '' }}
+          HAVE_PASSWORD: ${{ secrets.FILEN_KEYSTORE_PASSWORD != '' }}
+        run: |
+          echo "keystore secret set: $HAVE_KEYSTORE; password secret set: $HAVE_PASSWORD"
+          [ "$HAVE_KEYSTORE" = true ] && [ "$HAVE_PASSWORD" = true ] || { echo "::error::set the signing secrets (docs/build-ci.md)"; exit 1; }
+
       - name: Free disk space (Hermes + Rust + Gradle are large)
         run: |
           set -x
@@ -222,17 +239,88 @@ jobs:
           ls -la
           unzip -l ./*.apk | grep -E "lib/.*\.so" | awk '{print $4}' | cut -d/ -f2 | sort | uniq -c
 
-      - name: Publish a GitHub Release
+      - name: Stage the outputs for signing
+        id: stage
+        run: |
+          set -euxo pipefail
+          echo "upstream=$(git -C filen-ts rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          mkdir -pv "$RUNNER_TEMP/out"
+          APK=$(ls filen-ts/packages/filen-mobile/android/app/build/outputs/apk/release/*.apk | head -n1)
+          cp -v "$APK" "$RUNNER_TEMP/out/unsigned.apk"
+          cp -v "$RUNNER_TEMP/armv7-android10.diff" "$RUNNER_TEMP/libfilen_sdk_rs-armv7-unstripped.so.gz" "$RUNNER_TEMP/out/"
+
+      - name: Upload the outputs for the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+          if-no-files-found: error
+
+  # Signing runs on a fresh runner so that no upstream or third-party build code ever shares a
+  # machine with the key.
+  publish:
+    needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.resign_tag != '')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write   # lets the job create releases
+    env:
+      RESIGN_TAG: ${{ inputs.resign_tag }}
+    steps:
+      - name: Check out the signing script
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Download the build outputs
+        if: inputs.resign_tag == ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: unsigned
+          path: ${{ runner.temp }}/out
+
+      - name: Fetch the release to re-sign and check its digest
+        if: inputs.resign_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -x
-          UPSTREAM=$(git -C filen-ts rev-parse --short HEAD)
-          TAG="apk-${UPSTREAM}-run${{ github.run_number }}"
-          APK=$(ls filen-ts/packages/filen-mobile/android/app/build/outputs/apk/release/*.apk | head -n1)
-          cp -v "$APK" "$RUNNER_TEMP/Filen-armv7.apk"
-          gh release create "$TAG" "$RUNNER_TEMP/Filen-armv7.apk" "$RUNNER_TEMP/armv7-android10.diff" \
-            "$RUNNER_TEMP/libfilen_sdk_rs-armv7-unstripped.so.gz" \
-            --repo "${{ github.repository }}" \
+          set -euo pipefail
+          [[ "$RESIGN_TAG" =~ ^apk-[0-9a-f]+-run[0-9]+$ ]] || { echo "::error::resign_tag must look like apk-<sha>-run<N>"; exit 1; }
+          mkdir -pv "$RUNNER_TEMP/out"
+          gh release download "$RESIGN_TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/out" \
+            --pattern Filen-armv7.apk --pattern armv7-android10.diff
+          DIGEST=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RESIGN_TAG" --jq '.assets[] | select(.name=="Filen-armv7.apk") | .digest')
+          echo "release digest: $DIGEST"
+          echo "${DIGEST#sha256:}  $RUNNER_TEMP/out/Filen-armv7.apk" | sha256sum -c -
+          mv -v "$RUNNER_TEMP/out/Filen-armv7.apk" "$RUNNER_TEMP/out/unsigned.apk"
+
+      - name: Sign with the release key
+        env:
+          FILEN_KEYSTORE_BASE64: ${{ secrets.FILEN_KEYSTORE_BASE64 }}
+          FILEN_KEYSTORE_PASSWORD: ${{ secrets.FILEN_KEYSTORE_PASSWORD }}
+        run: scripts/sign-apk.sh "$RUNNER_TEMP/out/unsigned.apk" "$RUNNER_TEMP/out/Filen-armv7.apk"
+
+      - name: Publish a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT_UPSTREAM: ${{ needs.build.outputs.upstream }}
+          MIN_SDK: ${{ inputs.min_sdk }}
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/out"
+          ASSETS=("$OUT/Filen-armv7.apk" "$OUT/armv7-android10.diff")
+          if [ -n "$RESIGN_TAG" ]; then
+            UPSTREAM=${RESIGN_TAG#apk-}
+            UPSTREAM=${UPSTREAM%-run*}
+            WHAT="Re-signed copy of release ${RESIGN_TAG} (not rebuilt; only the signature differs). Crash symbols are on that release."
+          else
+            UPSTREAM=$BUILT_UPSTREAM
+            ASSETS+=("$OUT/libfilen_sdk_rs-armv7-unstripped.so.gz")
+            WHAT="armeabi-v7a only, minSdk ${MIN_SDK}. Includes the ubrn RustBuffer uint64_t fix (upstream ubrn d3e421a). libfilen_sdk_rs-armv7-unstripped.so.gz is for crash symbolication only; you don't need it to install."
+          fi
+          gh release create "apk-${UPSTREAM}-run${GITHUB_RUN_NUMBER}" "${ASSETS[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "Filen APK armv7 (filen-ts ${UPSTREAM})" \
-            --notes "Unofficial build of FilenCloudDienste/filen-ts @ ${UPSTREAM}: armeabi-v7a only, minSdk ${{ inputs.min_sdk }}. Debug-signed. Includes the ubrn RustBuffer uint64_t fix (upstream ubrn d3e421a). Patch in armv7-android10.diff. libfilen_sdk_rs-armv7-unstripped.so.gz is for crash symbolication only; you don't need it to install. Source: https://github.com/FilenCloudDienste/filen-ts (AGPL-3.0)."
+            --notes "Unofficial build of FilenCloudDienste/filen-ts @ ${UPSTREAM}, signed with this project's release key. ${WHAT} Patch in armv7-android10.diff. Source: https://github.com/FilenCloudDienste/filen-ts (AGPL-3.0)."

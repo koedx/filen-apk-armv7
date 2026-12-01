@@ -121,3 +121,8 @@ Supersedes: the clone path ~/dev/filen/filen-apk-armv7 of the 2026-11-25T07:14Z 
 What: tools/delta/ (filen_delta.py, filen_delta.fish) and docs/delta-installer.md are removed. Updates are applied with `apkdelta filen`.
 Why: apkdelta, generalized from this installer, passed tablet tests 1-5 (its docs/status.md); one maintained installer replaces two. Its first-install and pruning paths are still unverified there.
 Supersedes: the tools/delta installer decisions (2026-11-25T06:48Z, 2026-11-25T09:57Z, 2026-11-25T10:50Z, the `--latest` entry of 2026-11-26T06:03Z) and the script paths of 2026-11-29T06:02Z. The adb-first and no-rish-fallback decisions and the per-project folder layout stand.
+
+## 2026-12-01T10:43Z — Sign releases with the project key in a separate publish job; re-sign run 6
+What: build.yml is split into `build` (no signing key, read-only token) and `publish`, which signs with scripts/sign-apk.sh from the secrets FILEN_KEYSTORE_BASE64 and FILEN_KEYSTORE_PASSWORD and pins the certificate fingerprint. A `resign_tag` input skips the build and re-signs an existing release. Missing secrets fail the run before the build; nothing debug-signed is published any more.
+Why: The debug key used so far is a shared template key, so others could sign an update the tablet would accept. Signing on its own runner keeps third-party build code away from the key. Re-signing run 6 avoids a ~2 h rebuild; in the local test a delta from run 6 needed about 0.3 MB.
+Supersedes: debug signing of releases.
