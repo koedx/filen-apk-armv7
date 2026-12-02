@@ -1,4 +1,4 @@
-# Status — 2026-12-02T10:03Z
+# Status — 2026-12-02T10:06Z
 
 ## UNVERIFIED claims
 - The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8).
@@ -6,10 +6,13 @@
 - The ubrn RustBuffer size_t/u64 mismatch on armv7 causes the run-5 SIGSEGV (crash-triage.md). The mismatch itself is verified; the causal link is not (run 6 survives past the crash point after the patch, but also dropped x86_64).
 - The mechanism by which a null future handle reaches rust_future_free_pointer (crash-triage.md).
 - The loopback adb connection survives until reboot or until adb over TCP is restarted.
-- The result of the first weekly scheduled check ("Filen upstream release check"): the run of 2026-11-30T23:34Z is recorded as succeeded, but its report has not been read.
 
 ## Open questions
 - When upstream releases a version newer than 4.0.19: did the sdk-rs, ubrn or uniffi pins change?
+
+## Answered (2026-12-02, user-reported)
+- The first weekly scheduled check ("Filen upstream release check", run of 2026-11-30T23:34Z) found no upstream release newer than 4.0.19. The open question about changed sdk-rs, ubrn or uniffi pins stays open until one appears.
+- The `spec/` mirror in the claude.ai Project "filen: armv7 apk" is deleted; docs/ here is the only copy.
 
 ## Answered (2026-12-02, tablet)
 - The release-signed run 8 installs as a first install: with io.filen.app uninstalled (its data wiped on purpose), `apkdelta filen apk-7153fce-run8` showed the signing certificate 8E:D4:E4:B3...D6:81:D3 before installing, installed it, and the package reports versionName 4.0.19, primaryCpuAbi=armeabi-v7a (09:26Z). The delta download from the installed run 6 fetched 0.3 MB, 0.5 MB over the network in 4 requests; pruning then removed the run 6 cache files after one prompt. A later cached reinstall over it took 24 s with the live elapsed counter (apkdelta 0.2.1, 09:44Z).
@@ -62,5 +65,5 @@
 11. DONE: apk-7153fce-run8 is run 6 re-signed; digest, certificate, alignment, layout and a delta rebuild from run 6 checked in the Claude workspace (2026-12-01). Do not install run 7 (its release and tag were deleted 2026-12-02T10:01Z).
 12. DONE: `apkdelta filen apk-7153fce-run8 --no-install`, uninstall, install from the cache (2026-12-02T09:26Z).
 13. DONE: run 7 release and its tag apk-7153fce-run7 deleted (2026-12-02T10:01Z).
-14. Delete the `spec/` mirror in the claude.ai Project "filen: armv7 apk" (decisions.md, 2026-12-01T10:54Z). — user
-15. Read the report of the first weekly scheduled check (see UNVERIFIED). — user
+14. DONE: `spec/` mirror in the claude.ai Project deleted (user-reported, 2026-12-02).
+15. DONE: first weekly check read: no update found (user-reported, 2026-12-02).
