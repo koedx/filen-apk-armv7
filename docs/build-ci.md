@@ -52,14 +52,14 @@
 | 4 | 2026-11-23T06:48Z | 32a68da | failure (sdk-rs package path lookup) |
 | 5 | 2026-11-23T07:17Z | e59aceb | success — installed; SIGSEGV ~5 s after launch |
 | 6 | 2026-11-24T07:17Z | c077b57 (filen-ts 7153fce) | success (completed 2026-11-24T08:36Z) — RustBuffer patch + armv7-only + unstripped lib; run id 45346897158; delta-installed 2026-11-25T10:47Z; the user reports the app loads and works |
-| 7 | 2026-12-01T10:51Z | 4da0587 | re-sign of run 6, success; superseded: entries re-padded, delta from run 6 needs 76.2 MB |
-| 8 | 2026-12-01T10:53Z | 748e011 | re-sign of run 6, success; layout identical to run 6, delta needs 0.27 MB |
+| 7 | 2026-12-01T10:51Z | 4da0587 | re-sign of run 6, success; superseded: entries re-padded, delta from run 6 needs 76.2 MB; release and tag deleted 2026-12-02 |
+| 8 | 2026-12-01T10:53Z | 748e011 | re-sign of run 6, success; layout identical to run 6, delta needs 0.27 MB; installed on the tablet 2026-12-02T09:26Z, uploads and downloads work (user-reported) |
 
 ## Release assets
 | Run | Tag | Asset | Bytes | sha256 |
 |---|---|---|---|---|
-| 8 (release-signed) | apk-7153fce-run8 | Filen-armv7.apk | 154419416 | 6398cfdf9f12c2605edfc16496f664dcc22bf27e5c6c652e17aa4ee73291528c |
-| 6 (installed) | apk-7153fce-run6 | Filen-armv7.apk | 154285259 | e09a125a46868e3a5d6164b4e14c972a001878d3affe5cc72dad794f1fde57d3 |
+| 8 (release-signed, installed) | apk-7153fce-run8 | Filen-armv7.apk | 154419416 | 6398cfdf9f12c2605edfc16496f664dcc22bf27e5c6c652e17aa4ee73291528c |
+| 6 | apk-7153fce-run6 | Filen-armv7.apk | 154285259 | e09a125a46868e3a5d6164b4e14c972a001878d3affe5cc72dad794f1fde57d3 |
 | 6 | apk-7153fce-run6 | libfilen_sdk_rs-armv7-unstripped.so.gz | 63619793 | b665ee483505e2fc885ed0affb42d3c3ac454b13d0bd0daa1fadef33848112a9 |
 | 5 | apk-7153fce-run5 | Filen-armv7.apk | 269401212 | 409ae6cbc0f077f140cbe65c4610b77c171070123581e18c6e7ff1a313338a17 |
 | 3 | apk-09b67ce-run3 | Filen-armv7.apk | 238425656 | 2b3184c461a5f0cc3b8686c7d9d63b2dc984eb00ef343d5e67a415845ae31ccb |

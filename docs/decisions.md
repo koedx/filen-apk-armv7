@@ -136,3 +136,8 @@ Supersedes: the signing options of the previous entry.
 What: docs/ in this repo is the only copy of the spec; the `spec/` mirror in the claude.ai Project "filen: armv7 apk" is to be deleted and no longer updated.
 Why: The user asked for the stale mirror to be deleted; a second copy goes stale when a session cannot write it.
 Supersedes: the mirror rule in index.md.
+
+## 2026-12-02T10:03Z — Delete the run 7 release
+What: The release apk-7153fce-run7 and its git tag are deleted. Runs 8 (current), 6, 5 and apk-09b67ce-run3 stay.
+Why: Run 7 was the mis-aligned re-sign superseded by run 8 (2026-12-01T10:54Z); keeping it risked installing it by mistake. The user ran the deletion on the tablet.
+Supersedes: nothing.

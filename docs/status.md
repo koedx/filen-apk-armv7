@@ -1,17 +1,19 @@
-# Status — 2026-12-01T10:54Z
+# Status — 2026-12-02T10:03Z
 
 ## UNVERIFIED claims
-- The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8). The release-signed APK is not yet installed on the tablet.
+- The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8).
 - Run 6 probably carries a random secure-store fallback key: the repo listed no secrets on 2026-12-01 before SECURE_STORE_UNSECURE_FALLBACK_ENCRYPTION_KEY was set. A later rebuild uses the new key, which may require signing in again.
 - The ubrn RustBuffer size_t/u64 mismatch on armv7 causes the run-5 SIGSEGV (crash-triage.md). The mismatch itself is verified; the causal link is not (run 6 survives past the crash point after the patch, but also dropped x86_64).
 - The mechanism by which a null future handle reaches rust_future_free_pointer (crash-triage.md).
 - The loopback adb connection survives until reboot or until adb over TCP is restarted.
-- Run 6 "loads and functions as expected" is the user's report (2026-11-26T05:55Z); uploads and downloads are untried. The filtered logcat contains no ReactNative, filen_sdk or uniffi lines at all (as in the crashed run 5), so app-level health beyond "the process stays alive and draws" rests on the user's report.
 - The result of the first weekly scheduled check ("Filen upstream release check"): the run of 2026-11-30T23:34Z is recorded as succeeded, but its report has not been read.
 
 ## Open questions
-- Do uploads and downloads work end to end on the tablet?
 - When upstream releases a version newer than 4.0.19: did the sdk-rs, ubrn or uniffi pins change?
+
+## Answered (2026-12-02, tablet)
+- The release-signed run 8 installs as a first install: with io.filen.app uninstalled (its data wiped on purpose), `apkdelta filen apk-7153fce-run8` showed the signing certificate 8E:D4:E4:B3...D6:81:D3 before installing, installed it, and the package reports versionName 4.0.19, primaryCpuAbi=armeabi-v7a (09:26Z). The delta download from the installed run 6 fetched 0.3 MB, 0.5 MB over the network in 4 requests; pruning then removed the run 6 cache files after one prompt. A later cached reinstall over it took 24 s with the live elapsed counter (apkdelta 0.2.1, 09:44Z).
+- Uploads and downloads work as expected in the app on the tablet (user-reported, 2026-12-02, run 8). This closes the open question of whether they work end to end; the app-level health that rested on "the process stays alive and draws" is now confirmed by use.
 
 ## Answered (2026-11-29, tablet, 06:14Z)
 - `filen_delta --latest --dry-run` against the real GitHub API resolved apk-7153fce-run6 (3 releases with a sha256-verified asset); the offline cache path then verified the cached run-6 APK (154.3 MB) and skipped the network. The clone was moved to ~/dev/filen/repo/filen-apk-armv7 and pulled to spec 16; the new default script dir works.
@@ -52,10 +54,13 @@
 3. DONE: run 6 delta-installed on the tablet (2026-11-25T10:47Z).
 4. DONE: run 6 launches and works (user-reported; logcat check 2026-11-26T06:06Z: alive past 15 s, no crash lines); primaryCpuAbi=armeabi-v7a confirmed.
 5. DONE: update tracking set up: `filen_delta --latest` and the weekly scheduled check (build-ci.md).
-6. On the tablet: pull, then test an upload and a download in the app. — user
+6. DONE: upload and download tested in the app, work as expected (user-reported, 2026-12-02).
 7. DONE: clone moved to ~/dev/filen/repo/filen-apk-armv7 (2026-11-29T06:14Z).
 8. DONE: tools/delta retired after apkdelta tablet tests 1-5 passed; build-ci.md applies updates with apkdelta (2026-12-01).
 9. Only if a crash returns: download libfilen_sdk_rs-armv7-unstripped.so.gz (to the Claude workspace, not the tablet) and symbolicate the tombstone pcs. — Opus
 10. DONE: signing secrets and secure-store secret set (2026-12-01).
-11. DONE: apk-7153fce-run8 is run 6 re-signed; digest, certificate, alignment, layout and a delta rebuild from run 6 checked in the Claude workspace (2026-12-01). Do not install run 7.
-12. On the tablet: `apkdelta filen apk-7153fce-run8 --no-install`, uninstall io.filen.app, `apkdelta filen apk-7153fce-run8` (first apkdelta first-install test). — user
+11. DONE: apk-7153fce-run8 is run 6 re-signed; digest, certificate, alignment, layout and a delta rebuild from run 6 checked in the Claude workspace (2026-12-01). Do not install run 7 (its release and tag were deleted 2026-12-02T10:01Z).
+12. DONE: `apkdelta filen apk-7153fce-run8 --no-install`, uninstall, install from the cache (2026-12-02T09:26Z).
+13. DONE: run 7 release and its tag apk-7153fce-run7 deleted (2026-12-02T10:01Z).
+14. Delete the `spec/` mirror in the claude.ai Project "filen: armv7 apk" (decisions.md, 2026-12-01T10:54Z). — user
+15. Read the report of the first weekly scheduled check (see UNVERIFIED). — user

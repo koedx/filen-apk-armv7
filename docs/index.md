@@ -1,6 +1,6 @@
 # Filen armv7 APK — spec index
 
-Version: spec 20 · 2026-12-01T10:54Z
+Version: spec 21 · 2026-12-02T10:03Z
 
 Read first each session: this file, then status.md.
 
