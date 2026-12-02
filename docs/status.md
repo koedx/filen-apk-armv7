@@ -1,17 +1,17 @@
-# Status — 2026-12-02T10:06Z
+# Status — 2026-12-02T10:09Z
 
 ## UNVERIFIED claims
 - The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8).
 - Run 6 probably carries a random secure-store fallback key: the repo listed no secrets on 2026-12-01 before SECURE_STORE_UNSECURE_FALLBACK_ENCRYPTION_KEY was set. A later rebuild uses the new key, which may require signing in again.
 - The ubrn RustBuffer size_t/u64 mismatch on armv7 causes the run-5 SIGSEGV (crash-triage.md). The mismatch itself is verified; the causal link is not (run 6 survives past the crash point after the patch, but also dropped x86_64).
 - The mechanism by which a null future handle reaches rust_future_free_pointer (crash-triage.md).
-- The loopback adb connection survives until reboot or until adb over TCP is restarted.
 
 ## Open questions
 - When upstream releases a version newer than 4.0.19: did the sdk-rs, ubrn or uniffi pins change?
 
 ## Answered (2026-12-02, user-reported)
 - The first weekly scheduled check ("Filen upstream release check", run of 2026-11-30T23:34Z) found no upstream release newer than 4.0.19. The open question about changed sdk-rs, ubrn or uniffi pins stays open until one appears.
+- The loopback adb connection survives until the tablet reboots (user-confirmed, 2026-12-02). The wording about restarting adb over TCP in the old claim was not separately tested.
 - The `spec/` mirror in the claude.ai Project "filen: armv7 apk" is deleted; docs/ here is the only copy.
 
 ## Answered (2026-12-02, tablet)
