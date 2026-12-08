@@ -141,3 +141,9 @@ Supersedes: the mirror rule in index.md.
 What: The release apk-7153fce-run7 and its git tag are deleted. Runs 8 (current), 6, 5 and apk-09b67ce-run3 stay.
 Why: Run 7 was the mis-aligned re-sign superseded by run 8 (2026-12-01T10:54Z); keeping it risked installing it by mistake. The user ran the deletion on the tablet.
 Supersedes: nothing.
+
+## 2026-12-08T03:45Z — Build filen-mobile@4.0.21 (run 9)
+What: Dispatched build.yml with ref=filen-mobile@4.0.21 (filen-ts 1247b33); run 9, id 47981343118, succeeded 05:42Z.
+Why: Upstream released 4.0.20 and 4.0.21 after the installed 4.0.19 build. The free review came first: sdk-rs 0.5.34→0.5.43 changed, ubrn pin e0282ad and uniffi 0.29.4 did not, the CI RustBuffer patch still applies, and every sed target in the workflow still matches. The user told this session to go ahead. No workflow, ABI or build-config change.
+Supersedes: nothing.
+

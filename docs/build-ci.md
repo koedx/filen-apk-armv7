@@ -41,6 +41,7 @@
 - @filen/sdk-rs@0.5.34 (npm), built from filen-rs tag filen-js@0.5.34.
 - Pins uniffi-bindgen-react-native github:Enduriel/uniffi-bindgen-react-native#e0282ad3eb972eaea74225dcc06247b7a67204dd (2025-11-06). It lacks upstream fix d3e421a, so CI patches it.
 - filen-rs filen-js@0.5.34 locks uniffi 0.29.4.
+- Run 9 (filen-mobile@4.0.21, filen-ts 1247b33): @filen/sdk-rs 0.5.43 (filen-rs tag filen-js@0.5.43, uniffi 0.29.4, rust-toolchain nightly-2026-02-20, same feature set), ubrn pin e0282ad unchanged, all workflow sed targets matched upstream. Upstream deps also moved (Expo 58.1.0, op-sqlite 19, react-native-blob-util 1.2); armv7 behavior of those is UNVERIFIED.
 - Run-5 upstream: filen-ts 7153fce (2026-11-23). As of 2026-11-24 filen-ts main (79bc8d5) still pins the same sdk-rs and ubrn versions.
 
 ## Run history
@@ -54,6 +55,7 @@
 | 6 | 2026-11-24T07:17Z | c077b57 (filen-ts 7153fce) | success (completed 2026-11-24T08:36Z) — RustBuffer patch + armv7-only + unstripped lib; run id 45346897158; delta-installed 2026-11-25T10:47Z; the user reports the app loads and works |
 | 7 | 2026-12-01T10:51Z | 4da0587 | re-sign of run 6, success; superseded: entries re-padded, delta from run 6 needs 76.2 MB; release and tag deleted 2026-12-02 |
 | 8 | 2026-12-01T10:53Z | 748e011 | re-sign of run 6, success; layout identical to run 6, delta needs 0.27 MB; installed on the tablet 2026-12-02T09:26Z, uploads and downloads work (user-reported) |
+| 9 | 2026-12-08T03:45Z | filen-ts 1247b33 (tag filen-mobile@4.0.21) | success (completed 2026-12-08T05:42Z), id 47981343118; release-signed, armv7-only; not yet installed or launch-tested |
 
 ## Release assets
 | Run | Tag | Asset | Bytes | sha256 |
@@ -64,6 +66,7 @@
 | 5 | apk-7153fce-run5 | Filen-armv7.apk | 269401212 | 409ae6cbc0f077f140cbe65c4610b77c171070123581e18c6e7ff1a313338a17 |
 | 3 | apk-09b67ce-run3 | Filen-armv7.apk | 238425656 | 2b3184c461a5f0cc3b8686c7d9d63b2dc984eb00ef343d5e67a415845ae31ccb |
 
+- Run 9 (release-signed, NOT yet installed): tag apk-1247b33-run9, Filen-armv7.apk 150880475 bytes, sha256 9461b9d7d3c97140ea705ffd57af14e53d4bbdcd88c700f596fcf8016ddb8436; libfilen_sdk_rs-armv7-unstripped.so.gz 57711883 bytes, sha256 66423c2b9d24bed25dab72ef612a61a0142d43edaba91478c1ef419a4a7ce0bc. Checked in the Claude workspace (2026-12-08): size and sha256 match the API digest, signing certificate matches the pinned fingerprint, lib/ holds armeabi-v7a only (39 entries).
 - Digests are exposed by the API:
   `gh api repos/koedx/filen-apk-armv7/releases/tags/<tag> --jq '.assets[].digest'`
 

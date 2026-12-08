@@ -1,4 +1,4 @@
-# Status — 2026-12-02T10:09Z
+# Status — 2026-12-08T06:10Z
 
 ## UNVERIFIED claims
 - The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8).
@@ -7,7 +7,8 @@
 - The mechanism by which a null future handle reaches rust_future_free_pointer (crash-triage.md).
 
 ## Open questions
-- When upstream releases a version newer than 4.0.19: did the sdk-rs, ubrn or uniffi pins change?
+- Run 9 (filen-mobile@4.0.21, apk-1247b33-run9, built 2026-12-08T05:42Z) is built and its APK sha256/cert/ABI checked, but not installed. Does it install over run 8 without an uninstall (same cert, expected yes), launch on the tablet, and survive past the run-5 crash point? Does it ask for sign-in again (new secure-store key, UNVERIFIED)? Do the major bumps (op-sqlite 19, react-native-blob-util 1.2, Expo 58.1, sdk-rs 0.5.43) work on armv7? All UNVERIFIED until tested.
+- ANSWERED 2026-12-08 for 4.0.21: sdk-rs changed 0.5.34→0.5.43; ubrn (e0282ad) and uniffi (0.29.4) did not; see build-ci.md.
 
 ## Answered (2026-12-02, user-reported)
 - The first weekly scheduled check ("Filen upstream release check", run of 2026-11-30T23:34Z) found no upstream release newer than 4.0.19. The open question about changed sdk-rs, ubrn or uniffi pins stays open until one appears.
@@ -67,3 +68,5 @@
 13. DONE: run 7 release and its tag apk-7153fce-run7 deleted (2026-12-02T10:01Z).
 14. DONE: `spec/` mirror in the claude.ai Project deleted (user-reported, 2026-12-02).
 15. DONE: first weekly check read: no update found (user-reported, 2026-12-02).
+16. DONE: weekly check found filen-mobile@4.0.21; pins reviewed free; run 9 built (2026-12-08).
+17. On the tablet: `apkdelta filen --dry-run`, then `apkdelta filen`; launch check; report. — Sonnet
