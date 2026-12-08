@@ -1,4 +1,4 @@
-# Status — 2026-12-08T07:30Z
+# Status — 2026-12-08T06:46Z
 
 ## UNVERIFIED claims
 - The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8).
