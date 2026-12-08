@@ -1,4 +1,4 @@
-# Status — 2026-12-08T06:10Z
+# Status — 2026-12-08T07:30Z
 
 ## UNVERIFIED claims
 - The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8).
@@ -8,7 +8,15 @@
 
 ## Open questions
 - Run 9 (filen-mobile@4.0.21, apk-1247b33-run9, built 2026-12-08T05:42Z) is built and its APK sha256/cert/ABI checked, but not installed. Does it install over run 8 without an uninstall (same cert, expected yes), launch on the tablet, and survive past the run-5 crash point? Does it ask for sign-in again (new secure-store key, UNVERIFIED)? Do the major bumps (op-sqlite 19, react-native-blob-util 1.2, Expo 58.1, sdk-rs 0.5.43) work on armv7? All UNVERIFIED until tested.
+- Adopt whole-APK binary patches (CI publishes a patch from the previous release; apkdelta applies it first, range delta as fallback)? Needs a workflow change and an apkdelta change; awaiting the user's decision.
 - ANSWERED 2026-12-08 for 4.0.21: sdk-rs changed 0.5.34→0.5.43; ubrn (e0282ad) and uniffi (0.29.4) did not; see build-ci.md.
+
+## Answered (2026-12-08, Claude workspace: update transfer size run 8 → run 9)
+- Both APKs fetched over REST, sha256 matched build-ci.md. Run 9 APK 150,880,475 B; 96% of entry bytes are STORED (137.5 MiB stored, 5.9 MiB deflated), so a binary diff of the whole signed APK needs no recompression step.
+- Entry reuse (apkdelta's method, estimated from the central directories, not run): 1684 of 1776 entries identical but small; 20.0 MB reusable (13.3%), ≈ 124.8 MiB to fetch. Every dex, libfilen_sdk_rs.so, the Hermes bundle and resources.arsc changed.
+- Whole-APK patches, all verified to rebuild run 9 byte-exact (sha256 9461b9d7…): bsdiff 18.59 MiB (create 179 s, 1.36 GB RSS; apply 2.5 s, 310 MB RSS on x86-64), xdelta3 -9 26.71 MiB (create 24 s), zstd -19 --long=28 --patch-from 28.61 MiB (create 90 s; apply 0.3 s, 302 MB RSS).
+- Per-entry bsdiff of the 11 largest changed entries totals 13.99 MiB (libfilen_sdk_rs.so alone 4.07 MiB), so a file-by-file (Firefox apkpatch style) diff gains little over a whole-APK bsdiff here.
+- UNVERIFIED: apply time and memory on the tablet (armv7), bspatch/xdelta3 availability in Termux, and patch sizes for smaller upstream steps (this pair spans sdk-rs 0.5.34→0.5.43 and an Expo minor bump).
 
 ## Answered (2026-12-02, user-reported)
 - The first weekly scheduled check ("Filen upstream release check", run of 2026-11-30T23:34Z) found no upstream release newer than 4.0.19. The open question about changed sdk-rs, ubrn or uniffi pins stays open until one appears.
