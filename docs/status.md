@@ -1,4 +1,4 @@
-# Status — 2026-12-08T06:46Z
+# Status — 2026-12-08T07:34Z
 
 ## UNVERIFIED claims
 - The full build path of the split workflow (secret check, artifact hand-off, publish after a build) has not run; only the re-sign path has (runs 7 and 8).
@@ -16,6 +16,7 @@
 - Entry reuse (apkdelta's method, estimated from the central directories, not run): 1684 of 1776 entries identical but small; 20.0 MB reusable (13.3%), ≈ 124.8 MiB to fetch. Every dex, libfilen_sdk_rs.so, the Hermes bundle and resources.arsc changed.
 - Whole-APK patches, all verified to rebuild run 9 byte-exact (sha256 9461b9d7…): bsdiff 18.59 MiB (create 179 s, 1.36 GB RSS; apply 2.5 s, 310 MB RSS on x86-64), xdelta3 -9 26.71 MiB (create 24 s), zstd -19 --long=28 --patch-from 28.61 MiB (create 90 s; apply 0.3 s, 302 MB RSS).
 - Per-entry bsdiff of the 11 largest changed entries totals 13.99 MiB (libfilen_sdk_rs.so alone 4.07 MiB), so a file-by-file (Firefox apkpatch style) diff gains little over a whole-APK bsdiff here.
+- Squeeze tests (same pair, Claude workspace): bsdiff raw streams (ctrl 3.95, diff 126.22, extra 17.67 MiB) recompressed with xz -9e: 14.46 MiB total (bz2 as in stock bsdiff 18.57, zstd -22 --long 16.17). The extra stream (new bytes) is 9.22 of it. No further gain from xz lc/lp/pb/dict tuning (±0.02 MiB), from zstd --patch-from=old on the extra stream (10.12), or from xz-style ARM/Thumb branch pre-filters on the .so entries (libfilen_sdk_rs.so 3.25 → 3.24 MiB). HDiffPatch could not be built here (third-party source build blocked by the session safety check); Zucchini (ARM32/DEX-aware) was not tried.
 - UNVERIFIED: apply time and memory on the tablet (armv7), bspatch/xdelta3 availability in Termux, and patch sizes for smaller upstream steps (this pair spans sdk-rs 0.5.34→0.5.43 and an Expo minor bump).
 
 ## Answered (2026-12-02, user-reported)
