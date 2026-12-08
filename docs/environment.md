@@ -20,4 +20,5 @@
 - Throttled Bluetooth-PAN; internet not always available. Scripts must have an offline path and go online only for the step that needs it.
 
 ## Build policy
-- Never compile on device. All builds run on GitHub CI (account koedx). See build-ci.md.
+- APK builds run on GitHub CI (account koedx): the tablet cannot run the Android/Gradle toolchain. See build-ci.md.
+- Other tools (CLI utilities, patch appliers) may be built on the tablet or in CI, whichever fits; the user's global build-location rule decides.

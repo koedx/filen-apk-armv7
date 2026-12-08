@@ -152,3 +152,13 @@ Supersedes: nothing.
 What: CLAUDE.md at the repo root tells every session to read the user's /preferences.md from memory and then docs/index.md and docs/status.md, and repeats the code-block and tmark/tgrab rules.
 Why: On 2026-12-08 a session gave install commands inline in prose without tmark/tgrab because it never read the account-memory preferences; the Project instructions only referred to them passively. Claude Code loads CLAUDE.md automatically, so the step no longer depends on recall.
 Supersedes: nothing.
+
+## 2026-12-08T10:14Z — Build location: only APK builds are CI-only
+What: environment.md now says APK builds run on GitHub CI because the tablet cannot run the Android/Gradle toolchain; other tools may be built on the tablet or in CI, whichever fits. The Project instructions were reworded the same way by the user.
+Why: The user clarified (2026-12-08) that compiling on the tablet is allowed when it makes sense (CLI tools from source, make, Python or Rust packages); the blanket "never compile on device" was broader than intended.
+Supersedes: "Never compile on device" in environment.md and the "All compilation runs on GitHub Actions" scope of the first decision, for anything other than the APK.
+
+## 2026-12-08T10:14Z — Whole-APK update patches: bsdiff with xz-compressed streams
+What: CI will publish, per release, a bsdiff patch from each of the last 2-3 releases, with the control, diff and extra streams each compressed by xz. apkdelta applies a matching patch first (installed base.apk SHA-256 = patch source, target SHA-256 verified) and falls back to the range delta. The applier is plain Python, so the tablet needs no new package. The zstd --patch-from step proposed in the 2026-12-08 handover is dropped.
+Why: Run 8 → run 9 measured 14.46 MiB with bsdiff + xz, 28.61 MiB with zstd --patch-from, ≈124.8 MiB with today's range delta. This is the usual practice for update patches (binary diff of uncompressed content, then strong compression: Android OTA, Mozilla partial updates). Zucchini with DEX matching reached 11.56 MiB but needs a patched native applier; it stays a later option. User approved 2026-12-08 ("lgtm").
+Supersedes: the zstd --patch-from proposal (handover of 2026-12-08T07:40Z; never recorded as a decision).
