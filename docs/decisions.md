@@ -147,3 +147,8 @@ What: Dispatched build.yml with ref=filen-mobile@4.0.21 (filen-ts 1247b33); run 
 Why: Upstream released 4.0.20 and 4.0.21 after the installed 4.0.19 build. The free review came first: sdk-rs 0.5.34→0.5.43 changed, ubrn pin e0282ad and uniffi 0.29.4 did not, the CI RustBuffer patch still applies, and every sed target in the workflow still matches. The user told this session to go ahead. No workflow, ABI or build-config change.
 Supersedes: nothing.
 
+
+## 2026-12-08T07:00Z — Add CLAUDE.md with a session-start rule
+What: CLAUDE.md at the repo root tells every session to read the user's /preferences.md from memory and then docs/index.md and docs/status.md, and repeats the code-block and tmark/tgrab rules.
+Why: On 2026-12-08 a session gave install commands inline in prose without tmark/tgrab because it never read the account-memory preferences; the Project instructions only referred to them passively. Claude Code loads CLAUDE.md automatically, so the step no longer depends on recall.
+Supersedes: nothing.
